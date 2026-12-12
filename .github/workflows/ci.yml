@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The merge queue tests each group before it reaches main; the required checks must
+  # report on the group's commit too.
+  merge_group:
 
 env:
   CARGO_TERM_COLOR: always
