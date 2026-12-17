@@ -164,9 +164,11 @@ jobs:
       - name: Tag matches the workspace version
         id: version
         shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          tag="${{ inputs.tag || github.ref_name }}"
+          tag="$RELEASE_TAG"
           manifest="$(sed -n '/^\[workspace\.package\]/,/^\[/ s/^version *= *"\([^"]*\)".*/\1/p' Cargo.toml | head -n1)"
           if [ -z "$manifest" ]; then
             echo "::error title=Release::Could not read version from [workspace.package] in Cargo.toml."
@@ -185,10 +187,13 @@ jobs:
       - name: Resolve which oss-core to build against
         id: core
         shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          CORE_REF: ${{ inputs.core_ref }}
         run: |
           set -euo pipefail
-          tag="${{ inputs.tag || github.ref_name }}"
-          ref="${{ inputs.core_ref }}"
+          tag="$RELEASE_TAG"
+          ref="$CORE_REF"
           if [ -z "$ref" ]; then
             # This fork builds against the oss-core commit pinned in oss-core.rev (exact, reproducible).
             ref="$(tr -d '[:space:]' < oss-core.rev)"; test -n "$ref"
