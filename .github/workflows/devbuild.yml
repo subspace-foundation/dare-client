@@ -173,7 +173,9 @@ jobs:
       - name: oss-core ref (input, else the pin in oss-core.rev)
         id: core
         shell: bash
-        run: rev="${{ inputs.core_ref }}"; [ -n "$rev" ] || rev="$(tr -d '[:space:]' < oss-core.rev)"; test -n "$rev"; echo "rev=$rev" >> "$GITHUB_OUTPUT"
+        env:
+          CORE_REF: ${{ inputs.core_ref }}
+        run: rev="$CORE_REF"; [ -n "$rev" ] || rev="$(tr -d '[:space:]' < oss-core.rev)"; test -n "$rev"; echo "rev=$rev" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: subspace-foundation/oss-core
